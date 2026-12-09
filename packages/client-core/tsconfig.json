@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Web-standard globals only (fetch, Request, URL). No React, Expo, Node or native types (ADR-004).
+    "lib": ["es2023", "dom", "dom.iterable"]
+  },
+  "include": ["src", "test", "vitest.config.ts"]
+}

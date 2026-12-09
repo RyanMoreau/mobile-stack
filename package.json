@@ -1,0 +1,56 @@
+{
+  "name": "mobile-stack",
+  "private": true,
+  "author": "Ryan Moreau <ryan@ryanmoreau.ca>",
+  "packageManager": "bun@1.4.5",
+  "engines": {
+    "node": ">=24.3.0",
+    "bun": ">=1.4.5"
+  },
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "zod": "4.6.7",
+      "hono": "5.0.0",
+      "valtio": "2.3.2",
+      "@tanstack/query-core": "5.108.7",
+      "@tanstack/react-query": "5.108.7",
+      "@tanstack/react-form": "1.33.6",
+      "better-auth": "1.7.30",
+      "@better-auth/expo": "1.7.30",
+      "react": "19.3.0",
+      "vitest": "5.1.2",
+      "vite": "8.4.2",
+      "@faker-js/faker": "10.6.0",
+      "@types/node": "24.19.4",
+      "@types/bun": "1.4.5"
+    }
+  },
+  "scripts": {
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "typecheck": "tsc -p scripts/tsconfig.json && bun run --filter '*' typecheck",
+    "test": "bun run --filter '*' test",
+    "test:integration": "bun run --filter '@mobile-stack/api' test:integration",
+    "boundaries": "bun scripts/check-boundaries.ts",
+    "check": "bun run lint && bun run boundaries && bun run typecheck && bun run test",
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "db:migrate": "bun run --filter '@mobile-stack/api' db:migrate",
+    "dev:api": "bun run --filter '@mobile-stack/api' dev",
+    "dev:worker": "bun run --filter '@mobile-stack/api' dev:worker",
+    "dev:app": "bun run --filter '@mobile-stack/app' start",
+    "smoke": "bun scripts/smoke.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@mobile-stack/client-core": "workspace:*",
+    "@mobile-stack/contracts": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "npm:typescript@7.0.2",
+    "typescript": "npm:@typescript/typescript6@6.0.2"
+  }
+}

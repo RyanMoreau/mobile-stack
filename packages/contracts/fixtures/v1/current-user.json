@@ -1,0 +1,9 @@
+{
+  "user": {
+    "id": "usr_1",
+    "email": "player@example.test",
+    "name": "Player One",
+    "emailVerified": true,
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  }
+}

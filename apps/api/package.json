@@ -1,0 +1,46 @@
+{
+  "name": "@mobile-stack/api",
+  "version": "0.0.0",
+  "private": true,
+  "author": "Ryan Moreau <ryan@ryanmoreau.ca>",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "dev": "bun --watch src/server.ts",
+    "dev:worker": "bun --watch src/worker.ts",
+    "start": "bun src/server.ts",
+    "start:worker": "bun src/worker.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "bun src/db/migrate.ts",
+    "auth:generate": "auth generate --config src/modules/auth/auth.cli.ts --output src/db/schema/auth.ts -y"
+  },
+  "dependencies": {
+    "@better-auth/expo": "catalog:",
+    "@hono/zod-validator": "0.9.1",
+    "@mobile-stack/contracts": "workspace:*",
+    "better-auth": "catalog:",
+    "drizzle-orm": "0.45.4",
+    "hono": "catalog:",
+    "nodemailer": "10.6.6",
+    "pg": "8.23.1",
+    "pg-boss": "12.41.0",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "catalog:",
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:",
+    "@types/pg": "8.23.1",
+    "auth": "1.7.30",
+    "drizzle-kit": "0.31.11",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

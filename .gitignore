@@ -1,0 +1,19 @@
+node_modules/
+.bun/
+dist/
+build/
+coverage/
+.vitest/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+# Expo
+apps/app/.expo/
+apps/app/expo-env.d.ts
+apps/app/ios/
+apps/app/android/
+apps/app/web-build/
+# SST
+.sst/

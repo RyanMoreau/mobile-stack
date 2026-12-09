@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "update_required",
+    "message": "This app version is no longer supported.",
+    "minimumSupportedBuild": 42,
+    "requestId": "req_123"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Mobile Stack",
+    "slug": "mobile-stack",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "mobilestack",
+    "userInterfaceStyle": "automatic",
+    "ios": { "bundleIdentifier": "dev.placeholder.mobilestack", "buildNumber": "1" },
+    "android": { "package": "dev.placeholder.mobilestack", "versionCode": 1 },
+    "plugins": ["expo-router", "expo-secure-store", "expo-web-browser"],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": false
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "name": "@mobile-stack/app",
+  "version": "1.0.0",
+  "private": true,
+  "author": "Ryan Moreau <ryan@ryanmoreau.ca>",
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo start --ios",
+    "android": "expo start --android",
+    "typecheck": "expo customize tsconfig.json >/dev/null 2>&1; tsc -p tsconfig.json",
+    "test": "jest --ci",
+    "deps:check": "expo install --check"
+  },
+  "dependencies": {
+    "@better-auth/expo": "catalog:",
+    "@mobile-stack/client-core": "workspace:*",
+    "@mobile-stack/contracts": "workspace:*",
+    "@tanstack/react-form": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "better-auth": "catalog:",
+    "expo": "~58.1.2",
+    "expo-application": "~58.1.2",
+    "expo-constants": "~58.0.16",
+    "expo-linking": "~58.0.17",
+    "expo-network": "~58.0.6",
+    "expo-router": "~58.0.35",
+    "expo-secure-store": "~58.0.4",
+    "expo-status-bar": "~58.0.6",
+    "expo-web-browser": "~58.1.0",
+    "react": "catalog:",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "valtio": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@babel/runtime": "7.29.17",
+    "@react-native/jest-preset": "0.88.2",
+    "@testing-library/react-native": "14.1.1",
+    "@types/jest": "30.0.0",
+    "@types/react": "~19.3.0",
+    "jest": "30.5.2",
+    "jest-expo": "~58.0.16",
+    "test-renderer": "1.3.3"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "modulePaths": [
+      "<rootDir>/node_modules"
+    ],
+    "setupFilesAfterEnv": [
+      "<rootDir>/jest.setup.ts"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/test-utils/"
+    ],
+    "transformIgnorePatterns": [
+      "node_modules/(?!(.bun|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|expo-router|react-navigation|@react-navigation/.*|@tanstack/.*|valtio|proxy-compare|hono|zod|better-auth|@better-auth/.*|better-call|nanostores|@better-fetch/.*))"
+    ]
+  }
+}

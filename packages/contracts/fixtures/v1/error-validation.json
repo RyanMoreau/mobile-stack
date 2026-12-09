@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "validation_failed",
+    "message": "Invalid request",
+    "issues": [{ "path": ["build"], "message": "Expected number" }]
+  }
+}
