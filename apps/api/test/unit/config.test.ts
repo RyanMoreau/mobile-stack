@@ -31,6 +31,11 @@ describe("loadConfig", () => {
     ).toThrow(/production/);
   });
 
+  it("enables LISTEN/NOTIFY job wake-ups by default and allows turning them off", () => {
+    expect(loadConfig(base).jobs.listenNotify).toBe(true);
+    expect(loadConfig({ ...base, JOBS_LISTEN_NOTIFY: "false" }).jobs.listenNotify).toBe(false);
+  });
+
   it("parses trusted origins lists", () => {
     expect(
       loadConfig({ ...base, TRUSTED_ORIGINS: "http://a.test, http://b.test," }).auth.trustedOrigins,

@@ -15,6 +15,8 @@ const HOUR = 60 * 60;
  * See docs/security-notes.md for the residual risk.
  */
 export const QUEUE_OPTIONS = {
+  // Emit NOTIFY on enqueue so listening workers start immediately (polling remains the fallback).
+  notify: true,
   retryLimit: 5,
   retryDelay: 10,
   retryBackoff: true,
@@ -34,8 +36,16 @@ export class PgBossJobQueue implements JobQueue {
     private readonly logger: Logger,
   ) {}
 
-  static async start(connectionString: string, logger: Logger): Promise<PgBossJobQueue> {
-    const boss = new PgBoss({ connectionString, max: 5 });
+  static async start(
+    connectionString: string,
+    logger: Logger,
+    options: { listenNotify?: boolean } = {},
+  ): Promise<PgBossJobQueue> {
+    const boss = new PgBoss({
+      connectionString,
+      max: 5,
+      useListenNotify: options.listenNotify ?? true,
+    });
     boss.on("error", (error: unknown) => logger.error("pg-boss error", { error }));
     await boss.start();
     for (const name of jobNames) {

@@ -33,8 +33,17 @@ function toFailure(error: BetterAuthError): AuthResult {
   return { ok: false, code, message: error.message ?? "Something went wrong. Try again." };
 }
 
-function timeout(ms: number): Promise<never> {
-  return new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms));
+/** Resolve `work`, or reject after `ms`. The timer is always cleared, so nothing lingers. */
+async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const expiry = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("timeout")), ms);
+  });
+  try {
+    return await Promise.race([work, expiry]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Delete a stored value and any chunk keys the Expo plugin may have written for it. Never throws. */
@@ -130,7 +139,7 @@ export function createBetterAuthGateway(options: {
     async signOut(): Promise<SignOutResult> {
       let revoked = false;
       try {
-        const { error } = await Promise.race([client.signOut(), timeout(REVOKE_TIMEOUT_MS)]);
+        const { error } = await withTimeout(client.signOut(), REVOKE_TIMEOUT_MS);
         revoked = !error;
       } catch {
         revoked = false;

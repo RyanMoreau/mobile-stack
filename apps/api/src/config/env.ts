@@ -27,6 +27,9 @@ const EnvSchema = z.object({
     .regex(/^[a-z][a-z0-9+.-]*$/)
     .default("mobilestack"),
   AUTH_RATE_LIMIT_ENABLED: boolean.default(true),
+  // Wake job workers via Postgres LISTEN/NOTIFY. Needs a session connection: set false behind a
+  // transaction-mode pooler (e.g. PgBouncer); workers then fall back to polling.
+  JOBS_LISTEN_NOTIFY: boolean.default(true),
   SMTP_HOST: z.string().min(1).default("localhost"),
   SMTP_PORT: z.coerce.number().int().positive().default(1025),
   SMTP_SECURE: boolean.default(false),
@@ -59,6 +62,7 @@ export interface AppConfig {
     from: string;
   };
   versionPolicy: { minimumSupportedBuild: { ios: number; android: number; web: number } };
+  jobs: { listenNotify: boolean };
 }
 
 /** Parse and validate process environment once, at a composition root. Fails fast. */
@@ -93,6 +97,7 @@ export function loadConfig(source: Record<string, string | undefined>): AppConfi
       password: e.SMTP_PASSWORD,
       from: e.EMAIL_FROM,
     },
+    jobs: { listenNotify: e.JOBS_LISTEN_NOTIFY },
     versionPolicy: {
       minimumSupportedBuild: {
         ios: e.MIN_SUPPORTED_BUILD_IOS,

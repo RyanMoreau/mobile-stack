@@ -10,7 +10,9 @@ import { createJsonLogger } from "./platform/logging/logger";
  */
 const config = loadConfig(process.env);
 const logger = createJsonLogger({ base: { service: "worker" } });
-const queue = await PgBossJobQueue.start(config.databaseUrl, logger);
+const queue = await PgBossJobQueue.start(config.databaseUrl, logger, {
+  listenNotify: config.jobs.listenNotify,
+});
 const email = createSmtpEmailSender(config.smtp);
 
 await queue.work({ "email.send": sendEmailJob(email) });

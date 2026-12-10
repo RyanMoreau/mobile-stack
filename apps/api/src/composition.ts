@@ -9,7 +9,9 @@ import type { Logger } from "./platform/logging/logger";
 /** Production composition root for the HTTP process. */
 export async function composeApi(config: AppConfig, logger: Logger) {
   const database = createDatabase(config.databaseUrl);
-  const jobs = await PgBossJobQueue.start(config.databaseUrl, logger.child({ component: "jobs" }));
+  const jobs = await PgBossJobQueue.start(config.databaseUrl, logger.child({ component: "jobs" }), {
+    listenNotify: config.jobs.listenNotify,
+  });
   const auth = createAuth({ db: database.db, config, jobs, logger });
   const app = createApp({
     config,

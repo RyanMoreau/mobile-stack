@@ -17,6 +17,9 @@ Hono API and pg-boss worker on Bun. Modular monolith with hexagonal boundaries (
 - No Redis/Kafka/extra stateful services (ADR-019). Background work goes through `JobQueue`, with Zod
   payloads in `job-definitions.ts` and idempotent handlers.
 - Pass `{ tx }` to `jobs.enqueue` to enqueue atomically with a transaction.
+- Workers wake instantly through Postgres LISTEN/NOTIFY (`JOBS_LISTEN_NOTIFY`, default on), with
+  polling as the fallback. It needs a session connection, so set it to `false` behind a
+  transaction-mode pooler such as PgBouncer.
 - Auth is Better Auth (ADR-012). Identity ≠ customer account ≠ authorization; keep them in separate modules.
 - Observability vendor is undecided (ADR-017 Proposed): use the `Logger` port, nothing else.
 
