@@ -1,5 +1,8 @@
 {
   "extends": "../tsconfig.base.json",
-  "compilerOptions": { "lib": ["es2023", "dom"], "types": ["bun"] },
-  "include": ["*.ts"]
+  "compilerOptions": {
+    "lib": ["es2023", "dom"],
+    "types": ["bun", "node"]
+  },
+  "include": ["*.ts", "boundaries/**/*.ts", "hooks/**/*.ts", "test/**/*.ts"]
 }

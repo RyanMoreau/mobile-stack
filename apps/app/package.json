@@ -8,7 +8,7 @@
     "start": "expo start",
     "ios": "expo start --ios",
     "android": "expo start --android",
-    "typecheck": "expo customize tsconfig.json >/dev/null 2>&1; tsc -p tsconfig.json",
+    "typecheck": "expo customize tsconfig.json >/dev/null 2>&1; bun check --no-script",
     "test": "jest --ci",
     "deps:check": "expo install --check"
   },

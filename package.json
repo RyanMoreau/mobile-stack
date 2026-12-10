@@ -32,8 +32,8 @@
   "scripts": {
     "lint": "biome ci .",
     "format": "biome check --write .",
-    "typecheck": "tsc -p scripts/tsconfig.json && bun run --filter '*' typecheck",
-    "test": "bun run --filter '*' test",
+    "typecheck": "bun scripts/check-ts-version.ts && bun check --no-script -p scripts/tsconfig.json && bun run --filter '*' typecheck",
+    "test": "bun run test:scripts && bun run --filter '*' test",
     "test:integration": "bun run --filter '@mobile-stack/api' test:integration",
     "boundaries": "bun scripts/check-boundaries.ts",
     "check": "bun run lint && bun run boundaries && bun run typecheck && bun run test",
@@ -43,14 +43,27 @@
     "dev:api": "bun run --filter '@mobile-stack/api' dev",
     "dev:worker": "bun run --filter '@mobile-stack/api' dev:worker",
     "dev:app": "bun run --filter '@mobile-stack/app' start",
-    "smoke": "bun scripts/smoke.ts"
+    "smoke": "bun scripts/smoke.ts",
+    "hooks:install": "bun scripts/hooks/install.ts",
+    "test:scripts": "vitest run",
+    "changelog:preview": "git-cliff --unreleased",
+    "commits:check": "bun scripts/check-commits.ts",
+    "changelog:check": "bun scripts/changelog-check.ts",
+    "release": "bun scripts/release.ts",
+    "deps:outdated": "bun outdated -r",
+    "deps:audit": "bun audit --audit-level=high"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@mobile-stack/client-core": "workspace:*",
     "@mobile-stack/contracts": "workspace:*",
     "@types/bun": "catalog:",
+    "@types/node": "catalog:",
     "@typescript/native": "npm:typescript@7.0.2",
-    "typescript": "npm:@typescript/typescript6@6.0.2"
+    "git-cliff": "2.14.2",
+    "lefthook": "2.3.2",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }

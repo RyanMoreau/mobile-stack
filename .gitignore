@@ -15,5 +15,7 @@ apps/app/expo-env.d.ts
 apps/app/ios/
 apps/app/android/
 apps/app/web-build/
+# drizzle-kit drift check scratch copy (scripts/hooks/migration-drift.ts)
+apps/api/.drift-check/
 # SST
 .sst/

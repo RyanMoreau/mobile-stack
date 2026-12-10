@@ -2,8 +2,11 @@ name: CI
 
 on:
   pull_request:
+    # "edited" re-runs the title check when a PR is renamed.
+    types: [opened, edited, synchronize, reopened]
   push:
     branches: [main]
+    tags: ["v*"]
 
 permissions:
   contents: read
@@ -15,7 +18,7 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:18-alpine
@@ -27,10 +30,22 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U app -d app_test"
           --health-interval 2s --health-timeout 3s --health-retries 30
+      mailpit:
+        image: axllent/mailpit:v1.29
+        ports: ["1025:1025", "8025:8025"]
+        options: >-
+          --health-cmd "/mailpit readyz"
+          --health-interval 2s --health-timeout 3s --health-retries 30
     env:
       TEST_DATABASE_URL: postgres://app:app@localhost:54329/app_test
+      DEV_DATABASE_URL: postgres://app:app@localhost:54329/app_dev
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Full history for commit-message and changelog checks. On pull requests, check the
+          # branch head rather than GitHub's synthetic merge commit.
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
@@ -38,12 +53,57 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Bun version matches packageManager and mise.toml
+        run: bun scripts/hooks/check-bun-version.ts
       - run: bun install --frozen-lockfile
+
+      - name: Dependency vulnerabilities (fails on high/critical; moderates are logged)
+        run: |
+          bun audit || true
+          bun run deps:audit
+
+      - name: Secret scan (ripsecrets, pinned + checksum-verified)
+        env:
+          RIPSECRETS_VERSION: 0.1.11
+          # Public release checksum, not a secret.
+          RIPSECRETS_SHA256: 9daf017dfdea242a58f672450a2526f0406211afe9e872c740adc49b42feccf5 # pragma: allowlist secret
+        run: |
+          archive="ripsecrets-${RIPSECRETS_VERSION}-x86_64-unknown-linux-gnu"
+          curl -sSfL -o "$RUNNER_TEMP/ripsecrets.tgz" \
+            "https://github.com/sirwart/ripsecrets/releases/download/v${RIPSECRETS_VERSION}/${archive}.tar.gz"
+          echo "${RIPSECRETS_SHA256}  $RUNNER_TEMP/ripsecrets.tgz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/ripsecrets.tgz" -C "$RUNNER_TEMP"
+          # Directory scans skip hidden paths, so pass .github explicitly.
+          "$RUNNER_TEMP/${archive}/ripsecrets" . .github
+
+      # Repository conventions (backstop for bypassed local hooks).
+      # PRs are squash-merged, so the PR title becomes the commit on main: lint the title there.
+      - name: PR title follows the commit convention
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf '%s\n' "$PR_TITLE" > "$RUNNER_TEMP/pr-title"
+          bun scripts/commit-msg.ts "$RUNNER_TEMP/pr-title"
+      - name: Commit messages on main
+        if: github.event_name == 'push'
+        run: bun run commits:check
+      - name: Release changelog matches the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: bun run changelog:check
+
       - run: bun run lint
       - run: bun run boundaries
       - run: bun run typecheck
       - run: bun run test
       - run: bun run test:integration
+
+      - name: Smoke test (API + worker on Bun, PostgreSQL, Mailpit)
+        run: |
+          PGPASSWORD=app psql -h localhost -p 54329 -U app -d app_test -c 'CREATE DATABASE app_dev'
+          DATABASE_URL="$DEV_DATABASE_URL" bun run db:migrate
+          DATABASE_URL="$DEV_DATABASE_URL" bun run smoke
+
       - name: Expo dependency compatibility
         working-directory: apps/app
         run: bunx expo install --check

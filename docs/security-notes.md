@@ -65,6 +65,24 @@ implements it and what would change the decision. Review this file whenever thos
   throws. The redactor is pattern-based and cannot recognize every secret format, so do not log
   request bodies or job payloads.
 
+## Secret scanning
+
+**Where:** `lefthook.yml` (staged files), `.github/workflows/ci.yml` (whole repo)
+
+- ripsecrets (single Rust binary, pinned and checksum-verified in CI) detects known key formats
+  (e.g. GitHub, Stripe) and high-entropy values in secret-like assignments. Gitignored files
+  such as `.env` are skipped.
+- **Detection:** in testing it caught 60/60 realistic credentials (GitHub tokens, Stripe live keys,
+  AWS secret keys). **Residual risk:** it is heuristic. Low-entropy values (e.g. hex-only strings)
+  can pass its randomness check, and unknown formats rely on that check. Treat it as a net, not
+  a guarantee. The tool has had no release since
+  May 2025; revisit if it falls behind.
+- Allowlisting uses `// pragma: allowlist secret` (`#` in YAML), reserved for deliberately fake
+  fixtures and public values such as release checksums.
+- Directory scans skip hidden paths, so CI passes `.github` explicitly. Other dot-directories
+  (e.g. `.claude`, `.vscode`) are only checked by the pre-commit hook, which scans staged files
+  by name.
+
 ## Known coupling (not a risk)
 
 - `JobQueue.enqueue({ tx })` takes the Drizzle/PostgreSQL transaction type, which ties the

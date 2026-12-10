@@ -1,0 +1,25 @@
+name: Dependency audit
+
+# Catches advisories published after our last push (the role Dependabot alerts would play).
+on:
+  schedule:
+    - cron: "0 13 * * 1" # Mondays 13:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - name: Full report (all severities)
+        run: bun audit || true
+      - name: Fail on high/critical
+        run: bun run deps:audit

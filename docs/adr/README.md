@@ -27,6 +27,7 @@ _2026-12-09_
 | [017](0017-observability-and-structured-logging.md) | Observability and structured logging | **Proposed** |
 | [018](0018-ai-assisted-engineering-workflows.md) | AI-assisted engineering workflows | Accepted |
 | [019](0019-minimal-infrastructure-and-deferred-caching.md) | Minimal infrastructure and deferred caching | Accepted |
+| [020](0020-repository-and-dependency-tooling.md) | Repository and dependency tooling | Accepted |
 
 ## Open decisions
 
@@ -37,4 +38,6 @@ Left to each project built on this stack: hosting and managed database provider 
 1. Copy the format of an existing record; number sequentially (`NNNN-kebab-title.md`).
 2. Status is one of Proposed, Accepted, Superseded by ADR-NNN, Deprecated.
 3. To change an Accepted decision, write a new ADR and mark the old one `Superseded by ADR-NNN`.
+   Exception: before the first release tag (`v0.1.0`), ADRs may be consolidated in place so they
+   describe the baseline; the git history keeps the evolution. From `v0.1.0` on, always supersede.
 4. Dependency, security, breaking-contract and migration changes need human review (ADR-018).

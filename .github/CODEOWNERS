@@ -1,0 +1,33 @@
+# Code owners: reviewers requested automatically for matching paths.
+# Later rules take precedence. Sensitive areas are listed explicitly so they keep an owner
+# when the default changes as the team grows (ADR-018: human review for security, contracts,
+# migrations, dependencies and architecture).
+
+*                                   @RyanMoreau
+
+# Architecture and process
+/docs/adr/                          @RyanMoreau
+/AGENTS.md                          @RyanMoreau
+/**/AGENTS.md                       @RyanMoreau
+
+# Security-sensitive
+/docs/security-notes.md             @RyanMoreau
+/apps/api/src/modules/auth/         @RyanMoreau
+/apps/api/src/platform/jobs/        @RyanMoreau
+/apps/api/src/platform/logging/     @RyanMoreau
+/apps/app/src/adapters/             @RyanMoreau
+/packages/client-core/src/features/session/  @RyanMoreau
+
+# Contracts and data
+/packages/contracts/                @RyanMoreau
+/apps/api/drizzle/                  @RyanMoreau
+/apps/api/src/db/                   @RyanMoreau
+
+# Dependencies, CI and repository tooling
+/package.json                       @RyanMoreau
+/**/package.json                    @RyanMoreau
+/bun.lock                           @RyanMoreau
+/.github/                           @RyanMoreau
+/lefthook.yml                       @RyanMoreau
+/cliff.toml                         @RyanMoreau
+/scripts/                           @RyanMoreau

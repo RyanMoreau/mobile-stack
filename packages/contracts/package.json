@@ -12,7 +12,7 @@
     "#src/*": "./src/*.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "bun check --no-script",
     "test": "vitest run"
   },
   "dependencies": {

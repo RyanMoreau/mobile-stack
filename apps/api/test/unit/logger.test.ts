@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { createJsonLogger, formatLine, redact, scrubString } from "#src/platform/logging/logger";
 
 const verificationUrl =
-  "http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImFAYi5jIn0.c2lnbmF0dXJlLXNpZw&callbackURL=mobilestack%3A%2F%2F";
+  // Fake, deliberately JWT-shaped fixture used to prove redaction works.
+  "http://localhost:3000/api/auth/verify-email?token=eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImFAYi5jIn0.c2lnbmF0dXJlLXNpZw&callbackURL=mobilestack%3A%2F%2F"; // pragma: allowlist secret
 
 const leaks = (text: string) =>
   ["eyJhbGciOiJIUzI1NiJ9", "s3cr3t", "abc.def", "hunter2", "c2lnbmF0dXJl"].filter((s) =>

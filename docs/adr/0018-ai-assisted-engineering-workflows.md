@@ -6,7 +6,7 @@
 Parallel AI work should not undermine shared contracts or ownership boundaries.
 
 ## Decision
-Use scoped AGENTS.md, isolated Git worktrees, domain-specific tasks, shared contracts first and review gates. Require lint, tsgo and relevant tests; human reviews dependencies, security, breaking contracts and migrations. Keep ADRs canonical in `docs/adr`.
+Use scoped AGENTS.md, isolated Git worktrees, domain-specific tasks, shared contracts first and review gates. Require lint, type checking (`bun check`) and relevant tests; human reviews dependencies, security, breaking contracts and migrations. Keep ADRs canonical in `docs/adr`.
 
 ## Alternatives considered
 One agent editing everything; unrestricted parallel branches; undocumented architecture.

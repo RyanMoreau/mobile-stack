@@ -1,0 +1,157 @@
+# Git hooks (https://lefthook.dev). Install with `bun run hooks:install` after cloning, and again
+# whenever this file adds a new hook type (e.g. post-merge). Auto-install is off (below), so new
+# hook types are never wired up implicitly. Safe to repeat; with a global core.hooksPath it adds
+# generic shims there that do nothing in repos without a lefthook config.
+# Skip in an emergency: LEFTHOOK=0 git commit ...  (CI still runs every gate.)
+min_version: 2.1.0
+# Never rewrite hook shims automatically: they may live in a shared global core.hooksPath.
+no_auto_install: true
+glob_matcher: doublestar
+
+# Scoping: globs are repo-relative (no `root:`), so each workspace job runs only when files it depends on are staged/pushed.
+# Dependency direction: app → client-core → contracts; api → contracts; client-core ⇢ api (AppType).
+pre-commit:
+  jobs:
+    - name: bun-version
+      run: bun scripts/hooks/check-bun-version.ts
+
+    - name: large-files
+      run: bun scripts/hooks/large-files.ts {staged_files}
+
+    - name: lockfile-sync
+      glob: ["**/package.json", "bun.lock"]
+      run: bun scripts/hooks/lockfile-sync.ts
+
+    - name: migration-drift
+      glob: ["apps/api/src/db/schema/**", "apps/api/drizzle/**"]
+      run: bun scripts/hooks/migration-drift.ts
+
+    - name: expo-deps
+      glob: ["apps/app/package.json"]
+      # CI=1 + no stdin: report and exit instead of prompting to fix (a prompt would hang the commit).
+      run: cd apps/app && CI=1 bunx expo install --check < /dev/null
+
+    - name: secrets
+      run: >-
+        command -v ripsecrets >/dev/null 2>&1
+        || { echo "ripsecrets is not installed: brew install ripsecrets (see docs/onboarding.md)"; exit 1; }
+        && ripsecrets --strict-ignore {staged_files}
+
+    - name: biome
+      glob: "**/*.{js,jsx,ts,tsx,json,jsonc,css}"
+      run: bunx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
+
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: boundaries
+            glob:
+              [
+                "apps/**/*.{ts,tsx}",
+                "packages/**/*.{ts,tsx}",
+                "scripts/check-boundaries.ts",
+                "scripts/boundaries/**",
+              ]
+            run: bun scripts/check-boundaries.ts
+          - name: typecheck:contracts
+            glob: ["packages/contracts/**", "tsconfig.base.json", "package.json", "bun.lock"]
+            run: cd packages/contracts && bun run typecheck
+          - name: typecheck:api
+            glob:
+              [
+                "apps/api/**",
+                "packages/contracts/**",
+                "tsconfig.base.json",
+                "package.json",
+                "bun.lock",
+              ]
+            run: cd apps/api && bun run typecheck
+          - name: typecheck:client-core
+            glob:
+              [
+                "packages/client-core/**",
+                "packages/contracts/**",
+                "apps/api/src/**",
+                "tsconfig.base.json",
+                "package.json",
+                "bun.lock",
+              ]
+            run: cd packages/client-core && bun run typecheck
+          - name: typecheck:app
+            glob:
+              [
+                "apps/app/**",
+                "packages/client-core/**",
+                "packages/contracts/**",
+                "apps/api/src/**",
+                "package.json",
+                "bun.lock",
+              ]
+            run: cd apps/app && bun run typecheck
+          - name: typecheck:scripts
+            glob: ["scripts/**/*.ts"]
+            run: bun scripts/check-ts-version.ts && bun check --no-script -p scripts/tsconfig.json
+
+pre-push:
+  jobs:
+    - name: deps:audit
+      glob: ["**/package.json", "bun.lock"]
+      run: bun run deps:audit
+
+    - name: unit-tests
+      group:
+        parallel: true
+        jobs:
+          - name: test:scripts
+            glob: ["scripts/**/*.ts", "vitest.config.mts", "package.json", "bun.lock"]
+            run: bun run test:scripts
+          - name: test:contracts
+            glob: ["packages/contracts/**", "tsconfig.base.json", "package.json", "bun.lock"]
+            run: cd packages/contracts && bun run test
+          - name: test:api
+            glob: ["apps/api/**", "packages/contracts/**", "package.json", "bun.lock"]
+            run: cd apps/api && bun run test
+          - name: test:client-core
+            glob:
+              [
+                "packages/client-core/**",
+                "packages/contracts/**",
+                "apps/api/src/**",
+                "package.json",
+                "bun.lock",
+              ]
+            run: cd packages/client-core && bun run test
+          - name: test:app
+            glob:
+              [
+                "apps/app/**",
+                "packages/client-core/**",
+                "packages/contracts/**",
+                "package.json",
+                "bun.lock",
+              ]
+            run: cd apps/app && bun run test
+
+commit-msg:
+  jobs:
+    - name: conventional-commit
+      run: bun scripts/commit-msg.ts {1}
+
+# Keep node_modules in step with bun.lock after pulls, rebases and branch switches.
+post-merge:
+  jobs:
+    - name: install-on-lockfile-change
+      run: git diff --quiet ORIG_HEAD HEAD -- bun.lock || bun scripts/hooks/install-deps.ts
+
+post-rewrite:
+  jobs:
+    - name: install-on-lockfile-change
+      run: git diff --quiet ORIG_HEAD HEAD -- bun.lock 2>/dev/null || bun scripts/hooks/install-deps.ts
+
+post-checkout:
+  jobs:
+    - name: install-on-lockfile-change
+      # {1}/{2}: previous and new HEAD; {3} is 1 for branch switches (0 for file checkouts).
+      run: test "{3}" != "1" || git diff --quiet {1} {2} -- bun.lock || bun scripts/hooks/install-deps.ts

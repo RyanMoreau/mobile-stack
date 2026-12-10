@@ -1,0 +1,61 @@
+# Changelog generated from Conventional Commits (enforced by the commit-msg hook).
+#   bun run changelog           regenerate CHANGELOG.md
+#   bun run changelog:preview   print unreleased changes
+# https://git-cliff.org/docs/configuration
+
+[changelog]
+header = """
+# Changelog
+
+All notable changes, generated from commit history by git-cliff. Do not edit by hand.
+Entries are grouped by type and labelled with their workspace scope.\n
+"""
+body = """
+{% if version %}\
+## {{ version | trim_start_matches(pat="v") }} — {{ timestamp | date(format="%Y-%m-%d") }}
+{% else %}\
+## Unreleased
+{% endif %}\
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim | upper_first }}
+{% for commit in commits %}
+- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}\
+{% if commit.breaking %}**BREAKING** {% endif %}\
+{{ commit.message | split(pat="\n") | first | trim }}\
+{% if commit.body %}{% for line in commit.body | split(pat="\n") %}{% if line is starting_with("- ") %}
+{% set item = line | trim %}{{ "  " ~ item }}\
+{% endif %}{% endfor %}{% endif %}\
+{% endfor %}
+{% endfor %}\n
+"""
+trim = true
+footer = ""
+
+[git]
+conventional_commits = true
+# Join wrapped bullet lines in commit bodies ("- foo\n  bar" -> "- foo bar") so each body
+# bullet renders as one nested changelog line under its commit.
+commit_preprocessors = [{ pattern = "\n {2,}", replace = " " }]
+# Strict: any unconventional or unrecognized commit fails changelog generation (and therefore
+# the pre-push and CI changelog checks). Keep history linear: squash/rebase, no merge commits.
+require_conventional = true
+fail_on_unmatched_commit = true
+filter_unconventional = false
+split_commits = false
+protect_breaking_commits = true
+filter_commits = false
+tag_pattern = "v[0-9].*"
+sort_commits = "oldest"
+commit_parsers = [
+  # Release bookkeeping commits (bun run release) are not changes.
+  { message = "^chore\\(repo\\): release v", skip = true },
+  { message = "^feat", group = "<!-- 0 -->Features" },
+  { message = "^fix", group = "<!-- 1 -->Fixes" },
+  { message = "^perf", group = "<!-- 2 -->Performance" },
+  { message = "^refactor", group = "<!-- 3 -->Refactoring" },
+  { message = "^docs", group = "<!-- 4 -->Documentation" },
+  { message = "^test", group = "<!-- 5 -->Tests" },
+  { message = "^(build|ci)", group = "<!-- 6 -->Build & CI" },
+  { message = "^revert", group = "<!-- 7 -->Reverts" },
+  { message = "^chore", group = "<!-- 8 -->Chores" },
+]
