@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadConfig } from "../../src/config/env";
+import { loadConfig } from "#src/config/env";
 
 const base = {
   DATABASE_URL: "postgres://u:p@localhost:5432/db",

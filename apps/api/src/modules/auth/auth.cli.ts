@@ -3,8 +3,8 @@
  * It never connects: the CLI reads the configuration shape. Do not import at runtime.
  */
 import { drizzle } from "drizzle-orm/node-postgres";
-import { loadConfig } from "../../config/env";
-import { silentLogger } from "../../platform/logging/logger";
+import { loadConfig } from "#src/config/env";
+import { silentLogger } from "#src/platform/logging/logger";
 import { createAuth } from "./auth";
 
 const config = loadConfig({

@@ -1,11 +1,11 @@
 import { expo } from "@better-auth/expo";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import type { AppConfig } from "../../config/env";
-import type { Database } from "../../db/client";
-import * as schema from "../../db/schema";
-import type { JobQueue } from "../../platform/jobs/job-queue-port";
-import type { Logger } from "../../platform/logging/logger";
+import type { AppConfig } from "#src/config/env";
+import type { Database } from "#src/db/client";
+import * as schema from "#src/db/schema/index";
+import type { JobQueue } from "#src/platform/jobs/job-queue-port";
+import type { Logger } from "#src/platform/logging/logger";
 import { passwordResetEmail, verificationEmail } from "./email-templates";
 
 export interface AuthDeps {

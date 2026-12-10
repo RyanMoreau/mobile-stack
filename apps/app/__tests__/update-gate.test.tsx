@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
-import { UpdateGate } from "../src/features/app-update/update-gate";
-import { makeCore } from "../test-utils/test-core";
+import { UpdateGate } from "@/features/app-update/update-gate";
+import { makeCore } from "./helpers/test-core";
 
 describe("UpdateGate", () => {
   it("blocks the app when the API reports update_required", async () => {

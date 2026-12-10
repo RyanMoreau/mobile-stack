@@ -2,9 +2,9 @@ import { Redirect } from "expo-router";
 import { useEffect } from "react";
 import { ActivityIndicator } from "react-native";
 import { useSnapshot } from "valtio";
-import { useClientCore } from "../core/client-core-context";
-import { HomeScreen } from "../features/session/home-screen";
-import { Screen } from "../ui/primitives";
+import { useClientCore } from "@/core/client-core-context";
+import { HomeScreen } from "@/features/session/home-screen";
+import { Screen } from "@/ui/primitives";
 
 export default function Index() {
   const { session } = useClientCore();

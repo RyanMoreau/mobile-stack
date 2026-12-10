@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateClient } from "../../src/modules/system/version-policy";
+import { evaluateClient } from "#src/modules/system/version-policy";
 
 const policy = { minimumSupportedBuild: { ios: 10, android: 5, web: 0 } };
 

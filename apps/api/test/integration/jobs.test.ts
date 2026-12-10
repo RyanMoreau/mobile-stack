@@ -1,10 +1,10 @@
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createDatabase } from "../../src/db/client";
-import type { JobPayload } from "../../src/platform/jobs/job-definitions";
-import { PgBossJobQueue } from "../../src/platform/jobs/pg-boss-job-queue";
-import { silentLogger } from "../../src/platform/logging/logger";
-import { assertTestDatabase, TEST_DATABASE_URL } from "../helpers/test-env";
+import { createDatabase } from "#src/db/client";
+import type { JobPayload } from "#src/platform/jobs/job-definitions";
+import { PgBossJobQueue } from "#src/platform/jobs/pg-boss-job-queue";
+import { silentLogger } from "#src/platform/logging/logger";
+import { assertTestDatabase, TEST_DATABASE_URL } from "#test/helpers/test-env";
 
 /** Exercises the real pg-boss adapter against PostgreSQL (ADR-011). */
 describe("PgBossJobQueue", () => {

@@ -1,6 +1,6 @@
 import { ClientHeaders, ClientInfo } from "@mobile-stack/contracts";
 import type { ErrorHandler, MiddlewareHandler, NotFoundHandler } from "hono";
-import type { Logger } from "../logging/logger";
+import type { Logger } from "#src/platform/logging/logger";
 import type { AppEnv } from "./app-env";
 import { HttpError, jsonError } from "./errors";
 

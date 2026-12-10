@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { SignInScreen } from "../src/features/session/sign-in-screen";
-import { makeCore } from "../test-utils/test-core";
+import { SignInScreen } from "@/features/session/sign-in-screen";
+import { makeCore } from "./helpers/test-core";
 
 const user = {
   id: "u1",

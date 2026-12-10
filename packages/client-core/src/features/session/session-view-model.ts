@@ -1,10 +1,10 @@
 import { SignInInput, SignUpInput } from "@mobile-stack/contracts";
 import type { QueryClient } from "@tanstack/query-core";
 import { proxy, ref } from "valtio/vanilla";
-import type { ApiClient } from "../../api/api-client";
-import { ApiRequestError } from "../../api/api-error";
-import type { AuthFailureCode, AuthGateway } from "../../ports/auth-gateway";
-import { currentUserQuery } from "../../query/queries";
+import type { ApiClient } from "#src/api/api-client";
+import { ApiRequestError } from "#src/api/api-error";
+import type { AuthFailureCode, AuthGateway } from "#src/ports/auth-gateway";
+import { currentUserQuery } from "#src/query/queries";
 
 export type SessionStatus = "unknown" | "signedOut" | "signedIn";
 

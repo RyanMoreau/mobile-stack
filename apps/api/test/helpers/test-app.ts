@@ -1,9 +1,9 @@
 import { sql } from "drizzle-orm";
-import { createApp } from "../../src/app";
-import { createDatabase } from "../../src/db/client";
-import { createAuth } from "../../src/modules/auth/auth";
-import { InMemoryJobQueue } from "../../src/platform/jobs/in-memory-job-queue";
-import { silentLogger } from "../../src/platform/logging/logger";
+import { createApp } from "#src/app";
+import { createDatabase } from "#src/db/client";
+import { createAuth } from "#src/modules/auth/auth";
+import { InMemoryJobQueue } from "#src/platform/jobs/in-memory-job-queue";
+import { silentLogger } from "#src/platform/logging/logger";
 import { assertTestDatabase, TEST_DATABASE_URL, testConfig } from "./test-env";
 
 /** Real PostgreSQL + real Better Auth; only the job queue is swapped for an in-memory recorder. */

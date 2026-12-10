@@ -5,8 +5,8 @@ import {
   type VersionCheckResponse,
 } from "@mobile-stack/contracts";
 import { Hono } from "hono";
-import type { AppEnv } from "../../platform/http/app-env";
-import { validate } from "../../platform/http/validation";
+import type { AppEnv } from "#src/platform/http/app-env";
+import { validate } from "#src/platform/http/validation";
 import { evaluateClient, type VersionPolicy } from "./version-policy";
 
 export interface HealthProbe {

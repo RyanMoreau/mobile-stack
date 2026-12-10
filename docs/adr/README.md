@@ -4,6 +4,8 @@ _2026-12-09_
 
 **Accepted** decisions are binding for this codebase. **Proposed** decisions remain unresolved and must not be implemented as if decided. This repository Markdown is canonical: supersede ADRs with a new record rather than silently rewriting them.
 
+## Decision register
+
 | ADR | Title | Status |
 | --- | --- | --- |
 | [001](0001-monorepo-and-bun-workspaces.md) | Monorepo and Bun workspaces | Accepted |

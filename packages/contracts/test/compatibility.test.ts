@@ -7,7 +7,7 @@ import {
   CurrentUserResponse,
   HealthResponse,
   VersionCheckResponse,
-} from "../src";
+} from "#src/index";
 
 /**
  * Compatibility fixtures (ADR-007): payloads that shipped clients understand.

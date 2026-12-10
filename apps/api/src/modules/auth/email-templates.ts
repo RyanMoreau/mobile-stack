@@ -1,4 +1,4 @@
-import type { EmailMessage } from "../../platform/email/email-port";
+import type { EmailMessage } from "#src/platform/email/email-port";
 
 // Plain, unbranded copy. Product/brand voice is not yet defined; replace when it is.
 export function verificationEmail(to: string, url: string): EmailMessage {

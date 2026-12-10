@@ -1,7 +1,7 @@
 import type { CurrentUserResponse } from "@mobile-stack/contracts";
 import { Hono } from "hono";
-import type { AppEnv } from "../../platform/http/app-env";
-import { requireUser } from "../auth/session";
+import { requireUser } from "#src/modules/auth/session";
+import type { AppEnv } from "#src/platform/http/app-env";
 import { toCurrentUser } from "./current-user";
 
 export function accountRoutes() {

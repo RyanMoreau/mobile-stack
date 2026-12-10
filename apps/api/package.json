@@ -9,6 +9,10 @@
       "types": "./src/index.ts"
     }
   },
+  "imports": {
+    "#src/*": "./src/*.ts",
+    "#test/*": "./test/*.ts"
+  },
   "scripts": {
     "dev": "bun --watch src/server.ts",
     "dev:worker": "bun --watch src/worker.ts",

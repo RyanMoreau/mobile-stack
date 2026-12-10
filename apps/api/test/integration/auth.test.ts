@@ -1,7 +1,7 @@
 import { ApiErrorResponse, CurrentUserResponse } from "@mobile-stack/contracts";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { createFactories } from "../helpers/factories";
-import { createTestApp } from "../helpers/test-app";
+import { createFactories } from "#test/helpers/factories";
+import { createTestApp } from "#test/helpers/test-app";
 
 const t = createTestApp();
 const factories = createFactories();

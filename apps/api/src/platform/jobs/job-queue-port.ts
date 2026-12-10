@@ -1,4 +1,4 @@
-import type { Transaction } from "../../db/client";
+import type { Transaction } from "#src/db/client";
 import type { JobName, JobPayload } from "./job-definitions";
 
 export interface EnqueueOptions {

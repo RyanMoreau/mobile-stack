@@ -29,6 +29,15 @@ workspace add rules for that area; the closest file to the code you edit wins on
 Dependency direction: `app → client-core → contracts`, `api → contracts`, and `client-core → api` **type-only**.
 `bun run boundaries` enforces this.
 
+### Imports
+- Other workspaces: by package name only (`@mobile-stack/contracts`), never by relative path.
+- Inside a workspace: absolute aliases, **never `../`** (enforced by `bun run boundaries`):
+  - packages and the API use package.json subpath imports: `#src/…` and `#test/…`;
+  - the app uses Expo's tsconfig alias `@/…`. Jest and Metro can't resolve `imports` targets with
+    .ts/.tsx fallbacks, which the app's .tsx files need.
+- Same-folder siblings may use `./x`. A workspace's own `package.json` may be imported relatively.
+- `#/…` is deliberately not used: Node and TypeScript reject the `#/` prefix.
+
 ## Workflow (ADR-018)
 1. Change **contracts first** when an API shape changes, then the API, then client-core, then the app.
 2. One domain per task; prefer an isolated git worktree for parallel agent work.

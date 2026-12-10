@@ -3,8 +3,8 @@ import {
   CurrentUserResponse,
   VersionCheckResponse,
 } from "@mobile-stack/contracts";
-import type { ApiClient } from "../api/api-client";
-import { unwrap } from "../api/api-error";
+import type { ApiClient } from "#src/api/api-client";
+import { unwrap } from "#src/api/api-error";
 
 /** Central query keys; invalidate through these, never with ad-hoc arrays. */
 export const queryKeys = {

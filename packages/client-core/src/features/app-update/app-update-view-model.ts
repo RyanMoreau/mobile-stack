@@ -1,8 +1,8 @@
 import type { QueryClient } from "@tanstack/query-core";
 import { proxy, ref } from "valtio/vanilla";
-import type { ApiClient } from "../../api/api-client";
-import type { PlatformInfo } from "../../ports/platform";
-import { versionCheckQuery } from "../../query/queries";
+import type { ApiClient } from "#src/api/api-client";
+import type { PlatformInfo } from "#src/ports/platform";
+import { versionCheckQuery } from "#src/query/queries";
 
 export type AppUpdateStatus = "unknown" | "supported" | "update_required";
 

@@ -5,8 +5,8 @@ import {
   QueryCache,
   QueryClient,
 } from "@tanstack/query-core";
-import { ApiRequestError } from "../api/api-error";
-import type { LifecycleEvents } from "../ports/platform";
+import { ApiRequestError } from "#src/api/api-error";
+import type { LifecycleEvents } from "#src/ports/platform";
 
 /**
  * Retry only transient failures (ADR-006): 5xx responses and network errors (fetch rejects

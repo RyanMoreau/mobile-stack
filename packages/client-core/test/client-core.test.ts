@@ -1,6 +1,6 @@
 import { snapshot } from "valtio/vanilla";
 import { describe, expect, it } from "vitest";
-import { ApiRequestError, createClientCore, queryKeys, shouldRetry } from "../src";
+import { ApiRequestError, createClientCore, queryKeys, shouldRetry } from "#src/index";
 import { FakeAuthGateway, fakeFetch, platform, user } from "./fakes";
 
 function setup(routes: Parameters<typeof fakeFetch>[0]) {

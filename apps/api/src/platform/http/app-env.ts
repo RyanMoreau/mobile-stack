@@ -1,5 +1,5 @@
 import type { ClientInfo } from "@mobile-stack/contracts";
-import type { Logger } from "../logging/logger";
+import type { Logger } from "#src/platform/logging/logger";
 
 export interface AuthenticatedUser {
   id: string;

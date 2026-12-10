@@ -1,6 +1,6 @@
 import { ApiErrorResponse, HealthResponse, VersionCheckResponse } from "@mobile-stack/contracts";
 import { afterAll, describe, expect, it } from "vitest";
-import { createTestApp } from "../helpers/test-app";
+import { createTestApp } from "#test/helpers/test-app";
 
 const t = createTestApp();
 afterAll(() => t.close());

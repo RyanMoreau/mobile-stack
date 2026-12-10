@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ApiError, ClientInfo, CursorPageQuery, SignUpInput, toClientHeaders } from "../src";
+import { ApiError, ClientInfo, CursorPageQuery, SignUpInput, toClientHeaders } from "#src/index";
 
 describe("ApiError", () => {
   it("discriminates update_required and requires minimumSupportedBuild", () => {

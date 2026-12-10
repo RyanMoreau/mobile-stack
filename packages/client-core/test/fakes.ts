@@ -1,4 +1,4 @@
-import type { AuthGateway, AuthResult, PlatformInfo } from "../src";
+import type { AuthGateway, AuthResult, PlatformInfo } from "#src/index";
 
 /** Fake adapters (ADR-004): core is tested without React, Expo, or a network. */
 export class FakeAuthGateway implements AuthGateway {

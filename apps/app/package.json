@@ -50,12 +50,14 @@
     "modulePaths": [
       "<rootDir>/node_modules"
     ],
+    "testMatch": [
+      "**/__tests__/**/*.test.ts?(x)"
+    ],
+    "moduleNameMapper": {
+      "^@/(.*)$": "<rootDir>/src/$1"
+    },
     "setupFilesAfterEnv": [
       "<rootDir>/jest.setup.ts"
-    ],
-    "testPathIgnorePatterns": [
-      "/node_modules/",
-      "/test-utils/"
     ],
     "transformIgnorePatterns": [
       "node_modules/(?!(.bun|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|expo-router|react-navigation|@react-navigation/.*|@tanstack/.*|valtio|proxy-compare|hono|zod|better-auth|@better-auth/.*|better-call|nanostores|@better-fetch/.*))"

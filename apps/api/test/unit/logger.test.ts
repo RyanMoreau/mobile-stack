@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createJsonLogger, redact } from "../../src/platform/logging/logger";
+import { createJsonLogger, redact } from "#src/platform/logging/logger";
 
 describe("redact", () => {
   it("masks sensitive keys at any depth", () => {

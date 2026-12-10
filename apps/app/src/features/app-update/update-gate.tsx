@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect } from "react";
 import { useSnapshot } from "valtio";
-import { useClientCore } from "../../core/client-core-context";
+import { useClientCore } from "@/core/client-core-context";
 import { UpdateRequiredScreen } from "./update-required-screen";
 
 export function UpdateGate({ children }: { children: ReactNode }) {

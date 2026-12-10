@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { apiPackageVersion } from "../../src/version";
+import { apiPackageVersion } from "#src/version";
 
 describe("apiPackageVersion", () => {
   it("is read from apps/api/package.json", () => {

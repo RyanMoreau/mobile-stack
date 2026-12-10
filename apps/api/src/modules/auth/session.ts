@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from "hono";
-import type { AppEnv } from "../../platform/http/app-env";
-import { HttpError } from "../../platform/http/errors";
+import type { AppEnv } from "#src/platform/http/app-env";
+import { HttpError } from "#src/platform/http/errors";
 import type { Auth } from "./auth";
 
 /** Resolves the session (cookie or bearer via Expo plugin) into `c.var.user`. Never throws. */

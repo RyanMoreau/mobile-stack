@@ -1,8 +1,8 @@
 import { DisplayName, EmailAddress, Password } from "@mobile-stack/contracts";
 import { useForm } from "@tanstack/react-form";
 import { useSnapshot } from "valtio";
-import { useClientCore } from "../../core/client-core-context";
-import { Button, Field, Message, Screen, Title } from "../../ui/primitives";
+import { useClientCore } from "@/core/client-core-context";
+import { Button, Field, Message, Screen, Title } from "@/ui/primitives";
 
 const firstError = (errors: unknown[]) => {
   const e = errors[0];

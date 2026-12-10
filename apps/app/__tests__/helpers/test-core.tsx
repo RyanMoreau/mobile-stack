@@ -1,6 +1,6 @@
 import { type AuthGateway, type AuthResult, createClientCore } from "@mobile-stack/client-core";
 import type { ReactNode } from "react";
-import { ClientCoreProvider } from "../src/core/client-core-context";
+import { ClientCoreProvider } from "@/core/client-core-context";
 
 export class FakeAuth implements AuthGateway {
   result: AuthResult = { ok: true };

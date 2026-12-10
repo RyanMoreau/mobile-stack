@@ -1,8 +1,8 @@
 import { currentUserQuery } from "@mobile-stack/client-core";
 import { useQuery } from "@tanstack/react-query";
 import { Text } from "react-native";
-import { useClientCore } from "../../core/client-core-context";
-import { Button, Message, Screen, Title } from "../../ui/primitives";
+import { useClientCore } from "@/core/client-core-context";
+import { Button, Message, Screen, Title } from "@/ui/primitives";
 
 /** Placeholder signed-in screen: replace with your product's home. */
 export function HomeScreen() {

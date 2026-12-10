@@ -1,4 +1,4 @@
-import { Message, Screen, Title } from "../../ui/primitives";
+import { Message, Screen, Title } from "@/ui/primitives";
 
 /** Shown when the API reports this build is unsupported (ADR-015). Store links are TBD. */
 export function UpdateRequiredScreen() {

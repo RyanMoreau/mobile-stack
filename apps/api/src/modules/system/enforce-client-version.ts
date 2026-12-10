@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from "hono";
-import type { AppEnv } from "../../platform/http/app-env";
-import { errorBody } from "../../platform/http/errors";
+import type { AppEnv } from "#src/platform/http/app-env";
+import { errorBody } from "#src/platform/http/errors";
 import { evaluateClient, type VersionPolicy } from "./version-policy";
 
 /**

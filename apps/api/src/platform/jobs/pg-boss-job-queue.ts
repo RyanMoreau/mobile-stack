@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { fromDrizzle, PgBoss } from "pg-boss";
-import type { Logger } from "../logging/logger";
+import type { Logger } from "#src/platform/logging/logger";
 import { type JobName, jobDefinitions, jobNames } from "./job-definitions";
 import type { EnqueueOptions, JobHandlers, JobQueue } from "./job-queue-port";
 

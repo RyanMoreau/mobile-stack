@@ -1,4 +1,4 @@
-import { loadConfig } from "../../src/config/env";
+import { loadConfig } from "#src/config/env";
 
 export const TEST_DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? "postgres://app:app@localhost:54329/app_test";
