@@ -1,9 +1,15 @@
-import type { AuthGateway, AuthResult, PlatformInfo } from "#src/index";
+import type { AuthGateway, AuthResult, PlatformInfo, SignOutResult } from "#src/index";
 
 /** Fake adapters (ADR-004): core is tested without React, Expo, or a network. */
 export class FakeAuthGateway implements AuthGateway {
-  signedIn = false;
+  /** Simulates persisted credentials (SecureStore on device). */
+  storedCookie: string | null = null;
   nextResult: AuthResult = { ok: true };
+  revokeSucceeds = true;
+  /** Simulates SecureStore refusing to delete (the credential stays persisted). */
+  storageDeleteFails = false;
+  /** Adapter contract: after sign-out/forget, never send credentials again in this process. */
+  private suppressed = false;
   calls: string[] = [];
 
   async signUp() {
@@ -12,15 +18,32 @@ export class FakeAuthGateway implements AuthGateway {
   }
   async signIn() {
     this.calls.push("signIn");
-    if (this.nextResult.ok) this.signedIn = true;
+    if (this.nextResult.ok) {
+      this.storedCookie = "session=fake";
+      this.suppressed = false;
+    }
     return this.nextResult;
   }
-  async signOut() {
+  async signOut(): Promise<SignOutResult> {
     this.calls.push("signOut");
-    this.signedIn = false;
+    const { cleared } = await this.clearLocal();
+    return { revoked: this.revokeSucceeds, localCleared: cleared };
+  }
+  async forgetLocalSession() {
+    this.calls.push("forgetLocalSession");
+    return this.clearLocal();
+  }
+  private async clearLocal() {
+    this.suppressed = true;
+    if (!this.storageDeleteFails) this.storedCookie = null;
+    return { cleared: this.storedCookie === null };
+  }
+  async resendVerification() {
+    this.calls.push("resendVerification");
+    return this.nextResult;
   }
   async requestHeaders(): Promise<Record<string, string>> {
-    return this.signedIn ? { cookie: "session=fake" } : {};
+    return this.storedCookie && !this.suppressed ? { cookie: this.storedCookie } : {};
   }
 }
 
@@ -44,6 +67,15 @@ export function fakeFetch(routes: Record<string, Route>) {
   return { fetch: fn as typeof fetch, requests };
 }
 
+/** A promise you resolve by hand, to interleave async operations deterministically. */
+export function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+}
+
 export const user = {
   id: "usr_1",
   email: "player@example.test",
@@ -51,3 +83,11 @@ export const user = {
   emailVerified: true,
   createdAt: "2026-01-01T00:00:00.000Z",
 };
+
+export const unauthorized = () =>
+  Response.json({ error: { code: "unauthorized", message: "no" } }, { status: 401 });
+export const updateRequired = (minimumSupportedBuild = 9) =>
+  Response.json(
+    { error: { code: "update_required", message: "update", minimumSupportedBuild } },
+    { status: 426 },
+  );

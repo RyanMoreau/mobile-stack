@@ -4,9 +4,12 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import type { AppConfig } from "#src/config/env";
 import type { Database } from "#src/db/client";
 import * as schema from "#src/db/schema/index";
+import type { EmailMessage } from "#src/platform/email/email-port";
 import type { JobQueue } from "#src/platform/jobs/job-queue-port";
 import type { Logger } from "#src/platform/logging/logger";
 import { passwordResetEmail, verificationEmail } from "./email-templates";
+
+const EMAIL_THROTTLE_SECONDS = 60;
 
 export interface AuthDeps {
   db: Database;
@@ -17,14 +20,25 @@ export interface AuthDeps {
 
 /**
  * Better Auth embedded in the API (ADR-012). Identity only: customer accounts and
- * authorization live in their own modules. Emails go through the job queue (ADR-013)
- * and are not awaited by the request, per Better Auth guidance on timing attacks.
+ * authorization live in their own modules.
+ *
+ * Auth emails (ADR-011/013): the callback awaits a durable pg-boss insert (milliseconds) and the
+ * worker does the slow SMTP send. The callback must never throw: Better Auth's resend endpoint
+ * surfaces callback errors only for existing unverified accounts, which would leak account
+ * existence. A failed enqueue is logged and recoverable: signing in with the correct password
+ * re-sends the link (`sendOnSignIn`), and the app can call the resend endpoint.
  */
 export function createAuth({ db, config, jobs, logger }: AuthDeps) {
-  const enqueueEmail = (message: ReturnType<typeof verificationEmail>) => {
-    jobs.enqueue("email.send", message).catch((error: unknown) => {
-      logger.error("failed to enqueue auth email", { error });
-    });
+  const enqueueEmail = async (message: EmailMessage, purpose: string, userId: string) => {
+    try {
+      await jobs.enqueue("email.send", message, {
+        // At most one email per user and purpose per window, regardless of how often it's requested.
+        singletonKey: `${purpose}:${userId}`,
+        singletonSeconds: EMAIL_THROTTLE_SECONDS,
+      });
+    } catch (error) {
+      logger.error("failed to enqueue auth email", { purpose, userId, error });
+    }
   };
 
   const devOrigins = config.env === "production" ? [] : ["exp://", "exp://**"];
@@ -43,15 +57,17 @@ export function createAuth({ db, config, jobs, logger }: AuthDeps) {
       maxPasswordLength: 128,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
-        enqueueEmail(passwordResetEmail(user.email, url));
+        await enqueueEmail(passwordResetEmail(user.email, url), "reset-password", user.id);
       },
     },
     emailVerification: {
       sendOnSignUp: true,
+      // Recovery path: a correct-password sign-in on an unverified account re-sends the link.
+      sendOnSignIn: true,
       autoSignInAfterVerification: true,
       expiresIn: 60 * 60,
       sendVerificationEmail: async ({ user, url }) => {
-        enqueueEmail(verificationEmail(user.email, url));
+        await enqueueEmail(verificationEmail(user.email, url), "verify-email", user.id);
       },
     },
     rateLimit: {

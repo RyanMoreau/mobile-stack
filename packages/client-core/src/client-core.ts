@@ -27,9 +27,11 @@ export interface ClientCore {
 /** Client composition root (ADR-004). Platforms supply adapters; everything else is portable. */
 export function createClientCore(adapters: ClientCoreAdapters): ClientCore {
   const { auth, platform } = adapters;
-  // Assigned below; the error handler only runs after construction completes.
+  // Assigned below; the handlers only run after construction completes.
   let appUpdate: AppUpdateViewModel | undefined;
+  let session: SessionViewModel | undefined;
 
+  // Update-required can come from any query or mutation; one place activates the gate.
   const queryClient = createQueryClient({
     onError: (error) => {
       if (error instanceof ApiRequestError && error.error.code === "update_required") {
@@ -38,9 +40,19 @@ export function createClientCore(adapters: ClientCoreAdapters): ClientCore {
     },
   });
 
+  // 401s are handled at the fetch boundary so every API call (query, mutation or direct) is
+  // covered, and each request is tagged with the session generation current when it *started*.
+  const baseFetch = adapters.fetch ?? globalThis.fetch.bind(globalThis);
+  const sessionAwareFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const generation = session?.generation ?? 0;
+    const response = await baseFetch(input, init);
+    if (response.status === 401) void session?.handleUnauthorized(generation);
+    return response;
+  }) as typeof fetch;
+
   const api = createApiClient({
     baseUrl: adapters.apiBaseUrl,
-    ...(adapters.fetch ? { fetch: adapters.fetch } : {}),
+    fetch: sessionAwareFetch,
     headers: async () => ({
       ...toClientHeaders(platform.client),
       ...(await auth.requestHeaders()),
@@ -48,13 +60,14 @@ export function createClientCore(adapters: ClientCoreAdapters): ClientCore {
   });
 
   appUpdate = new AppUpdateViewModel({ api, queryClient, platform });
-  const session = new SessionViewModel({ auth, api, queryClient });
+  const sessionViewModel = new SessionViewModel({ auth, api, queryClient });
+  session = sessionViewModel;
   const unbind = adapters.lifecycle ? bindQueryLifecycle(adapters.lifecycle) : () => undefined;
 
   return {
     api,
     queryClient,
-    session,
+    session: sessionViewModel,
     appUpdate,
     dispose() {
       unbind();

@@ -20,6 +20,12 @@ Hono API and pg-boss worker on Bun. Modular monolith with hexagonal boundaries (
 - Auth is Better Auth (ADR-012). Identity ≠ customer account ≠ authorization; keep them in separate modules.
 - Observability vendor is undecided (ADR-017 Proposed): use the `Logger` port, nothing else.
 
+## Security-sensitive areas (human review required)
+Read `docs/security-notes.md` before changing auth emails, job payloads or retention, sign-out or
+session handling, or logging/redaction. Never log `job.data`, request bodies or auth URLs.
+`JobQueue.enqueue({ tx })` is deliberately coupled to the PostgreSQL transaction type (see the
+notes); don't add a generic transaction abstraction.
+
 ## Migrations (human review required)
 1. Edit schema → `DATABASE_URL=… bun run db:generate -- --name <change>` → review SQL in `drizzle/`.
 2. `bun run db:migrate`. Never edit an applied migration; never run against non-local databases.

@@ -4,6 +4,7 @@ Instructions for AI agents and humans working in this repository. Scoped `AGENTS
 workspace add rules for that area; the closest file to the code you edit wins on conflicts.
 
 ## Source of truth
+- Security trade-offs and residual risks: `docs/security-notes.md`.
 - Architecture decisions: `docs/adr/` (canonical). Read `docs/adr/README.md` before structural changes.
 - **Accepted** ADRs are binding. **Proposed** ADRs (017 observability) are
   *unresolved*: do not implement them as if decided.

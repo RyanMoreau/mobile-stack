@@ -10,7 +10,9 @@ export class FakeAuth implements AuthGateway {
     this.signInCalls.push(input);
     return this.result;
   }
-  signOut = jest.fn(async () => undefined);
+  signOut = jest.fn(async () => ({ revoked: true, localCleared: true }));
+  forgetLocalSession = jest.fn(async () => ({ cleared: true }));
+  resendVerification = jest.fn(async () => this.result);
   requestHeaders = async () => ({});
 }
 

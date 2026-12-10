@@ -19,13 +19,21 @@ export function SignUpScreen({ onHaveAccount }: { onHaveAccount: () => void }) {
     },
   });
 
-  if (state.notice === "verification_sent") {
+  if (state.notice === "verification_sent" || state.notice === "verification_resent") {
     return (
       <Screen>
         <Title>Check your email</Title>
         <Message tone="info">
-          We sent a verification link. Open it on this device, then sign in.
+          {state.notice === "verification_resent"
+            ? "If that account needs verifying, we sent a new link."
+            : "We sent a verification link. Open it on this device, then sign in."}
         </Message>
+        {state.error ? <Message tone="error">{state.error.message}</Message> : null}
+        <Button
+          title="Resend email"
+          busy={state.pending}
+          onPress={() => void session.resendVerification()}
+        />
         <Button title="Back to sign in" onPress={onHaveAccount} />
       </Screen>
     );

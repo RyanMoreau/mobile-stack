@@ -4,7 +4,7 @@ import { ActivityIndicator } from "react-native";
 import { useSnapshot } from "valtio";
 import { useClientCore } from "@/core/client-core-context";
 import { HomeScreen } from "@/features/session/home-screen";
-import { Screen } from "@/ui/primitives";
+import { Button, Message, Screen } from "@/ui/primitives";
 
 export default function Index() {
   const { session } = useClientCore();
@@ -14,6 +14,18 @@ export default function Index() {
     if (state.status === "unknown") session.restore().catch(() => undefined);
   }, [session, state.status]);
 
+  if (state.status === "unreachable") {
+    return (
+      <Screen>
+        <Message tone="error">Can't reach the server. Check your connection.</Message>
+        <Button
+          title="Try again"
+          busy={state.pending}
+          onPress={() => void session.restore().catch(() => undefined)}
+        />
+      </Screen>
+    );
+  }
   if (state.status === "unknown") {
     return (
       <Screen>

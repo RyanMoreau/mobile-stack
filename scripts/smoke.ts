@@ -130,7 +130,9 @@ try {
     auth: {
       signIn: async () => ({ ok: true }),
       signUp: async () => ({ ok: true }),
-      signOut: async () => undefined,
+      signOut: async () => ({ revoked: true, localCleared: true }),
+      forgetLocalSession: async () => ({ cleared: true }),
+      resendVerification: async () => ({ ok: true }),
       requestHeaders: async () => ({ cookie }),
     },
   });
