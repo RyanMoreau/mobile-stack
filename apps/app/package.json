@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "author": "Ryan Moreau <ryan@ryanmoreau.ca>",
+  "license": "MIT",
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
