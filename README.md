@@ -5,6 +5,8 @@ PostgreSQL, self-hosted auth with Better Auth, and shared Zod contracts, in one 
 monorepo. Auth, sessions, background jobs, email and app-version enforcement already work end to
 end. Your product goes on top.
 
+![`bun run smoke`: the API and worker on Bun, PostgreSQL, the job queue and Mailpit, checked end to end in about 1.3 seconds](docs/media/smoke-test.gif)
+
 - **End-to-end types.** Zod contracts are shared by the API and clients; the app calls the API
   through a typed Hono RPC client.
 - **Portable client core.** ViewModels, queries and session logic live in plain TypeScript
